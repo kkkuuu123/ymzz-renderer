@@ -27,26 +27,14 @@ export default {
   }
 };
 
-// ==================== 主页面转发 ====================
+// ==================== 主页面（静态入口） ====================
 async function handleMainPage(request, env) {
-  const targetUrl = 'https://zztv.wdtv.ccwu.cc/P/apwfeFQw';
-  try {
-    const resp = await fetch(targetUrl, {
-      headers: { 'User-Agent': 'Mozilla/5.0 (compatible; PagesProxy/1.0)' }
-    });
-    if (!resp.ok) throw new Error(`上游返回 ${resp.status}`);
-    const contentType = resp.headers.get('Content-Type') || 'text/html';
-    const body = await resp.text();
-    return new Response(body, {
-      headers: {
-        'Content-Type': contentType,
-        'Cache-Control': 'public, max-age=300',
-        'X-Proxy-By': 'Cloudflare Pages Worker'
-      }
-    });
-  } catch (e) {
-    return new Response(`主页面加载失败：${e.message}`, { status: 502, headers: { 'Content-Type': 'text/plain;charset=utf-8' } });
-  }
+  return new Response(renderHomePage(), {
+    headers: {
+      'Content-Type': 'text/html;charset=utf-8',
+      'Cache-Control': 'public, max-age=300'
+    }
+  });
 }
 
 // ==================== 上传页面处理 ====================
@@ -159,6 +147,53 @@ async function handleHtmlDisplay(request, env, random) {
       'Cache-Control': 'public, max-age=3600'
     }
   });
+}
+
+// ==================== 首页静态入口模板 ====================
+function renderHomePage() {
+  const logoUrl = 'https://dh.351148.xyz/mao/logo.gif';
+  return `<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>HTML渲染器</title>
+  <link rel="icon" href="${logoUrl}">
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; }
+    :root {
+      --bg-primary:#f2f2f7; --bg-secondary:#ffffff; --bg-card:rgba(255,255,255,0.72);
+      --text-primary:#1c1c1e; --text-secondary:#3a3a3c; --text-tertiary:#8e8e93;
+      --border-light:rgba(60,60,67,0.08); --border-focus:#007aff;
+      --shadow-md:0 20px 50px rgba(0,0,0,0.06); --accent-gradient:linear-gradient(135deg,#007aff 0%,#5856d6 100%);
+    }
+    [data-theme="dark"] {
+      --bg-primary:#0b0b0e; --bg-secondary:#1c1c1e; --bg-card:rgba(28,28,30,0.75);
+      --text-primary:#f5f5f7; --text-secondary:#aeaeb2; --text-tertiary:#636366;
+      --border-light:rgba(255,255,255,0.08); --border-focus:#0a84ff;
+      --shadow-md:0 20px 50px rgba(0,0,0,0.7);
+    }
+    body { font-family:-apple-system,'Helvetica Neue',sans-serif; background:var(--bg-primary); color:var(--text-primary); min-height:100vh; display:flex; justify-content:center; align-items:center; padding:24px 16px; transition:background .35s ease,color .35s ease; }
+    .container { max-width:420px; width:100%; background:var(--bg-card); backdrop-filter:saturate(180%) blur(24px); -webkit-backdrop-filter:saturate(180%) blur(24px); border-radius:44px; padding:40px 36px; box-shadow:var(--shadow-md), inset 0 0 0 .5px rgba(255,255,255,0.1); border:.5px solid var(--border-light); text-align:center; }
+    .logo { width:80px; height:80px; border-radius:50%; margin-bottom:20px; object-fit:cover; border:1px solid var(--border-light); }
+    h2 { font-size:22px; font-weight:700; margin-bottom:8px; background:var(--accent-gradient); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+    .sub { font-size:13px; color:var(--text-tertiary); margin-bottom:28px; line-height:1.6; }
+    a.btn { display:block; width:100%; padding:16px; border:none; border-radius:40px; font-size:17px; font-weight:600; cursor:pointer; background:var(--accent-gradient); color:white; letter-spacing:.2px; text-decoration:none; box-shadow:0 4px 16px rgba(0,122,255,0.18); transition:all .3s; }
+    a.btn:hover { transform:scale(1.01); box-shadow:0 8px 28px rgba(0,122,255,0.25); }
+    a.btn:active { transform:scale(0.97); }
+    .hint { margin-top:18px; font-size:12px; color:var(--text-tertiary); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <img class="logo" src="${logoUrl}" alt="logo">
+    <h2>HTML渲染器</h2>
+    <div class="sub">上传 HTML 代码、文件或输入链接，生成可长期访问的永久页面。</div>
+    <a class="btn" href="/ymzz">🚀 进入上传页</a>
+    <div class="hint">生成后的页面地址形如 /ID/xxxxxxxx</div>
+  </div>
+</body>
+</html>`;
 }
 
 // ==================== 登录页面模板（使用外部Logo） ====================
